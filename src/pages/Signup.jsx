@@ -4,7 +4,6 @@ import toast from "react-hot-toast";
 import { FaUser, FaEnvelope } from "react-icons/fa";
 
 import PasswordInput from "../components/PasswordInput";
-
 import {
   validateEmail,
   validatePassword,
@@ -36,19 +35,45 @@ function Signup() {
     form.password
   );
 
-  const isValid =
-    form.name.trim() !== "" &&
-    validateEmail(form.email) &&
-    validatePassword(form.password) &&
-    form.password === form.confirmPassword;
-
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!isValid) {
+    if (!form.name.trim()) {
+      toast.error("Name is required");
+      return;
+    }
+
+    if (!form.email.trim()) {
+      toast.error("Email is required");
+      return;
+    }
+
+    if (!validateEmail(form.email)) {
+      toast.error("Please enter a valid email");
+      return;
+    }
+
+    if (!form.password.trim()) {
+      toast.error("Password is required");
+      return;
+    }
+
+    if (!validatePassword(form.password)) {
       toast.error(
-        "Please fill all fields correctly"
+        "Password must contain uppercase, lowercase, number and special character"
       );
+      return;
+    }
+
+    if (!form.confirmPassword.trim()) {
+      toast.error("Confirm Password is required");
+      return;
+    }
+
+    if (
+      form.password !== form.confirmPassword
+    ) {
+      toast.error("Passwords do not match");
       return;
     }
 
@@ -66,22 +91,22 @@ function Signup() {
     <div className="min-h-screen bg-gradient-to-br from-purple-600 via-indigo-600 to-blue-600 flex items-center justify-center px-4 sm:px-6 md:px-8">
       <div
         className="
-        w-full
-        max-w-sm
-        sm:max-w-md
-        md:max-w-lg
-        lg:max-w-xl
-        bg-white/80
-        backdrop-blur-xl
-        shadow-2xl
-        rounded-3xl
-        p-6
-        sm:p-8
-        md:p-10
-        hover:scale-105
-        transition-all
-        duration-500
-      "
+          w-full
+          max-w-sm
+          sm:max-w-md
+          md:max-w-lg
+          lg:max-w-xl
+          bg-white/80
+          backdrop-blur-xl
+          shadow-2xl
+          rounded-3xl
+          p-6
+          sm:p-8
+          md:p-10
+          hover:scale-105
+          transition-all
+          duration-500
+        "
       >
         <h1 className="text-3xl sm:text-4xl font-bold text-center text-gray-800">
           Create Account
@@ -91,12 +116,16 @@ function Signup() {
           Join us today
         </p>
 
-        <form onSubmit={handleSubmit}>
+        <form
+          onSubmit={handleSubmit}
+          autoComplete="off"
+        >
           <div className="relative mb-4">
             <FaUser className="absolute left-4 top-5 text-gray-400" />
 
             <input
               type="text"
+              autoComplete="off"
               placeholder="Full Name"
               value={form.name}
               onChange={(e) =>
@@ -114,6 +143,7 @@ function Signup() {
 
             <input
               type="email"
+              autoComplete="off"
               placeholder="Email Address"
               value={form.email}
               onChange={(e) =>
@@ -159,53 +189,23 @@ function Signup() {
               )}
 
               <div className="text-sm mb-4 bg-gray-100 p-4 rounded-xl shadow-sm">
-                <p
-                  className={
-                    form.password.length >= 8
-                      ? "text-green-600"
-                      : "text-red-500"
-                  }
-                >
+                <p className={form.password.length >= 8 ? "text-green-600" : "text-red-500"}>
                   ✓ Minimum 8 Characters
                 </p>
 
-                <p
-                  className={
-                    /[A-Z]/.test(form.password)
-                      ? "text-green-600"
-                      : "text-red-500"
-                  }
-                >
+                <p className={/[A-Z]/.test(form.password) ? "text-green-600" : "text-red-500"}>
                   ✓ One Uppercase Letter
                 </p>
 
-                <p
-                  className={
-                    /[a-z]/.test(form.password)
-                      ? "text-green-600"
-                      : "text-red-500"
-                  }
-                >
+                <p className={/[a-z]/.test(form.password) ? "text-green-600" : "text-red-500"}>
                   ✓ One Lowercase Letter
                 </p>
 
-                <p
-                  className={
-                    /[0-9]/.test(form.password)
-                      ? "text-green-600"
-                      : "text-red-500"
-                  }
-                >
+                <p className={/[0-9]/.test(form.password) ? "text-green-600" : "text-red-500"}>
                   ✓ One Number
                 </p>
 
-                <p
-                  className={
-                    /[@$!%*?&]/.test(form.password)
-                      ? "text-green-600"
-                      : "text-red-500"
-                  }
-                >
+                <p className={/[@$!%*?&]/.test(form.password) ? "text-green-600" : "text-red-500"}>
                   ✓ One Special Character
                 </p>
               </div>
@@ -219,23 +219,20 @@ function Signup() {
             onChange={(e) =>
               setForm({
                 ...form,
-                confirmPassword:
-                  e.target.value,
+                confirmPassword: e.target.value,
               })
             }
           />
 
           {form.confirmPassword &&
-            form.password !==
-              form.confirmPassword && (
+            form.password !== form.confirmPassword && (
               <p className="text-red-500 text-sm mb-4">
                 Passwords do not match
               </p>
             )}
 
           {form.confirmPassword &&
-            form.password ===
-              form.confirmPassword && (
+            form.password === form.confirmPassword && (
               <p className="text-green-600 text-sm mb-4">
                 Passwords Match ✅
               </p>
@@ -243,24 +240,24 @@ function Signup() {
 
           <button
             type="submit"
-            disabled={!isValid || loading}
+            disabled={loading}
             className="
-            w-full
-            py-3
-            sm:py-4
-            bg-gradient-to-r
-            from-purple-600
-            to-indigo-600
-            text-white
-            rounded-2xl
-            font-semibold
-            hover:shadow-xl
-            hover:scale-[1.02]
-            transition-all
-            duration-300
-            disabled:bg-gray-400
-            disabled:cursor-not-allowed
-          "
+              w-full
+              py-3
+              sm:py-4
+              bg-gradient-to-r
+              from-purple-600
+              to-indigo-600
+              text-white
+              rounded-2xl
+              font-semibold
+              hover:shadow-xl
+              hover:scale-[1.02]
+              transition-all
+              duration-300
+              disabled:bg-gray-400
+              disabled:cursor-not-allowed
+            "
           >
             {loading
               ? "Creating Account..."

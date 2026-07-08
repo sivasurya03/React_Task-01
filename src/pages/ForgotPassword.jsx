@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
+import { validateEmail } from "../utils/validation";
 
 function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -9,8 +10,13 @@ function ForgotPassword() {
   const handleSubmit = (e) => {
     e.preventDefault();
 
-    if (!email) {
-      toast.error("Please enter your email");
+    if (!email.trim()) {
+      toast.error("Email is required");
+      return;
+    }
+
+    if (!validateEmail(email)) {
+      toast.error("Please enter a valid email");
       return;
     }
 
@@ -18,31 +24,32 @@ function ForgotPassword() {
 
     setTimeout(() => {
       setLoading(false);
-      toast.success("Reset Link Sent Successfully");
+      toast.success(
+        "Reset Link Sent Successfully"
+      );
     }, 2000);
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-600 flex items-center justify-center px-4 sm:px-6 md:px-8">
-      
       <div
         className="
-        w-full
-        max-w-sm
-        sm:max-w-md
-        md:max-w-lg
-        lg:max-w-xl
-        bg-white/90
-        backdrop-blur-lg
-        shadow-2xl
-        rounded-3xl
-        p-6
-        sm:p-8
-        md:p-10
-        hover:scale-105
-        transition-all
-        duration-500
-      "
+          w-full
+          max-w-sm
+          sm:max-w-md
+          md:max-w-lg
+          lg:max-w-xl
+          bg-white/90
+          backdrop-blur-lg
+          shadow-2xl
+          rounded-3xl
+          p-6
+          sm:p-8
+          md:p-10
+          hover:scale-105
+          transition-all
+          duration-500
+        "
       >
         <h1 className="text-3xl sm:text-4xl font-bold text-center mb-2">
           Forgot Password
@@ -60,7 +67,7 @@ function ForgotPassword() {
             onChange={(e) =>
               setEmail(e.target.value)
             }
-            className="w-full p-4 border rounded-2xl mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full p-4 border border-gray-300 rounded-2xl mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
           />
 
           <button
